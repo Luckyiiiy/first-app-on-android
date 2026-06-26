@@ -179,6 +179,8 @@ fun WorldClockMainContent(modifier: Modifier = Modifier) {
                     },
                     label = "country_transition"
                 ) { targetCountry ->
+                    // Leer ticker aquí fuerza a recomponer cada medio segundo (hace que el reloj avance)
+                    val currentTick = ticker
                     val targetTime = TimezoneRepository.getLocalTimeForZone(targetCountry.zoneId)
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
