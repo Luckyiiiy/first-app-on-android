@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
@@ -5,20 +8,46 @@ plugins {
 }
 
 android {
-    namespace = "com.example.worldclockapp"
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    val keystoreProperties = Properties()
+    if (keystorePropertiesFile.exists()) {
+        FileInputStream(keystorePropertiesFile).use { input ->
+            keystoreProperties.load(input)
+        }
+    }
+
+    namespace = "com.benjaww.worldclockapp"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.example.worldclockapp"
-        minSdk = 24
+        applicationId = "com.benjaww.worldclockapp"
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFilePath = keystoreProperties.getProperty("storeFile") as? String
+            if (!storeFilePath.isNullOrEmpty()) {
+                storeFile = file(storeFilePath)
+                keyAlias = keystoreProperties.getProperty("keyAlias") as? String ?: ""
+                keyPassword = keystoreProperties.getProperty("keyPassword") as? String ?: ""
+                storePassword = keystoreProperties.getProperty("storePassword") as? String ?: ""
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            
+            val storeFilePath = keystoreProperties.getProperty("storeFile") as? String
+            if (!storeFilePath.isNullOrEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
